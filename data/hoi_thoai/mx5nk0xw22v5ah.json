@@ -1,0 +1,44 @@
+{
+ "id": "mx5nk0xw22v5ah",
+ "title": "Hôm nay tôi buồn",
+ "created": 1796187323588,
+ "updated": 1796187529715,
+ "model": "qwen3:8b",
+ "preset": "chat",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Hôm nay tôi buồn",
+   "time": 1796187323588
+  },
+  {
+   "role": "assistant",
+   "content": "Rất tiếc nghe bạn buồn 😢. Bạn có thể nói thêm về điều gì đang khiến bạn buồn không? Mình sẵn sàng lắng nghe và cố gắng hỗ trợ bạn. Nếu bạn cần, mình có thể gợi ý một số cách để cải thiện tâm trạng, hoặc cùng nhau tìm một hoạt động vui vẻ để làm.",
+   "thinking": "",
+   "model": "qwen3:8b",
+   "time": 1796187323599,
+   "stats": {
+    "token": 72,
+    "toc_do": "3.5",
+    "tong": "65.4"
+   }
+  },
+  {
+   "role": "user",
+   "content": "Khả năng của bạn là gì",
+   "time": 1796187408535
+  },
+  {
+   "role": "assistant",
+   "content": "Tôi là Qwen, một mô hình ngôn ngữ lớn (LLM) được thiết kế để hỗ trợ người dùng trong nhiều lĩnh vực. Dưới đây là một số khả năng chính của tôi:\n\n### 🔍 Khả năng chính\n\n| Khả năng | Mô tả |\n|----------|------|\n| **Trả lời câu hỏi** | Tôi có thể giúp bạn trả lời các câu hỏi về nhiều chủ đề như khoa học, công nghệ, văn hóa, v.v. |\n| **Viết mã** | Tôi có thể viết và sửa mã cho nhiều ngôn ngữ lập trình như Python, JavaScript, Java, v.v. |\n| **Tạo nội dung** | Tôi có thể tạo bài viết, email, bài thuyết trình, kịch bản, v.v. |\n| **Tổng hợp thông tin** | Tôi có thể tổng hợp thông tin từ nhiều nguồn và trình bày một cách rõ ràng. |\n| **Phân tích dữ liệu** | Tôi có thể phân tích dữ liệu và đưa ra các kết luận hoặc đề xuất. |\n| **Chuyển đổi ngôn ngữ** | Tôi có thể dịch văn bản giữa nhiều ngôn ngữ khác nhau. |\n| **Tư vấn & hỗ trợ** | Tôi có thể cung cấp lời khuyên, hỗ trợ người dùng trong các tình huống cụ thể. |\n\n### 💡 Lưu ý\n- Tôi có thể không hoàn toàn hiểu ngữ cảnh hoặc nhu cầu cụ thể của bạn, vì vậy hãy cung cấp thêm thông tin nếu cần.\n- Nếu bạn cần hỗ trợ với mã nguồn, tôi có thể giúp bạn sửa, tạo hoặc giải thích các tệp trong thư mục \"Dictionary\" mà bạn đã đề cập.\n\nBạn muốn thử một điều gì đó cụ thể? 😊",
+   "thinking": "",
+   "model": "qwen3:8b",
+   "time": 1796187408537,
+   "stats": {
+    "token": 356,
+    "toc_do": "3.0",
+    "tong": "121.1"
+   }
+  }
+ ]
+}

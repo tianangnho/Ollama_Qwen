@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h3>Qwen Code Fixer</h3>
+
+<textarea id="code"
+rows="20"
+cols="100"></textarea>
+
+<br><br>
+
+<button onclick="fixCode()">Fix</button>
+
+<pre id="result"></pre>
+
+<script>
+async function fixCode() {
+
+    let code =
+        document.getElementById("code").value;
+
+    let response = await fetch(
+        "http://localhost:5000/fix",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                code:code
+            })
+        }
+    );
+
+    let data = await response.json();
+
+    document.getElementById("result")
+        .textContent = data.fixed_code;
+}
+</script>
+
+</body>
+</html>

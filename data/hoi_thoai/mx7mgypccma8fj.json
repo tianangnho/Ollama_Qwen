@@ -1,0 +1,23 @@
+{
+ "id": "mx7mgypccma8fj",
+ "title": "Bạn có biết code Dark không",
+ "created": 1796306433456,
+ "updated": 1796306627186,
+ "model": "qwen3:8b",
+ "preset": "suacode",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Bạn có biết code Dark không",
+   "time": 1796306567524
+  },
+  {
+   "role": "assistant",
+   "content": "Tôi hiểu rằng bạn đang hỏi về **code Dark** — một thuật ngữ liên quan đến việc sử dụng giao diện tối (dark mode) trong ứng dụng. Tuy nhiên, bạn chưa cung cấp đoạn code cụ thể để tôi",
+   "thinking": "",
+   "model": "qwen3:8b",
+   "time": 1796306567526,
+   "dung": true
+  }
+ ]
+}

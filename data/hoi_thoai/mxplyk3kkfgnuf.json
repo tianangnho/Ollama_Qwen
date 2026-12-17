@@ -1,0 +1,27 @@
+{
+ "id": "mxplyk3kkfgnuf",
+ "title": "h",
+ "created": 1797393965888,
+ "updated": 1797394283839,
+ "model": "qwen3:8b",
+ "preset": "chat",
+ "messages": [
+  {
+   "role": "user",
+   "content": "h",
+   "time": 1797393965888
+  },
+  {
+   "role": "assistant",
+   "content": "Không có yêu cầu cụ thể. Bạn có thể hỏi tôi điều gì đó?",
+   "thinking": "",
+   "model": "qwen3:8b",
+   "time": 1797393965915,
+   "stats": {
+    "token": 17,
+    "toc_do": "1.6",
+    "tong": "317.8"
+   }
+  }
+ ]
+}
