@@ -16,6 +16,8 @@ import time
 import urllib.error
 import urllib.request
 
+import an_danh
+
 TIEN_TO = "or:"
 GOC_API = "https://openrouter.ai/api/v1"
 GIAY_NHO_DS = 3600
@@ -333,13 +335,38 @@ def _doc_doi_so(chu):
         return {}
 
 
-def chuyen_tiep_chat(handler, d):
-    """Gọi OpenRouter (stream) và trả về trình duyệt các dòng NDJSON kiểu Ollama /api/chat."""
+def _che_body(body, bo_loc):
+    """Proxy ẩn danh lượt đi: che tin nhắn, nhắc model giữ nguyên biến, lưu bảng biến. Trả tóm tắt (hoặc None)."""
+    if not bo_loc:
+        return None
+    bang = bo_loc["bang"]
+    dem = an_danh.che_tin_nhan(body["messages"], bang, bo_loc.get("cai_dat"), bo_loc.get("them"))
+    if dem:
+        dau = body["messages"][0] if body["messages"] else None
+        if dau and dau.get("role") == "system" and isinstance(dau.get("content"), str):
+            dau["content"] += an_danh.LOI_NHAC_MODEL
+        else:
+            body["messages"].insert(0, {"role": "system", "content": an_danh.LOI_NHAC_MODEL.strip()})
+    bang.luu()
+    tom = an_danh.tom_tat(dem)
+    if bo_loc.get("loi_ai"):
+        tom["loi_ai"] = bo_loc["loi_ai"]
+    return tom
+
+
+def chuyen_tiep_chat(handler, d, bo_loc=None):
+    """Gọi OpenRouter (stream) và trả về trình duyệt các dòng NDJSON kiểu Ollama /api/chat.
+    bo_loc = {"bang": an_danh.BangBien, "cai_dat", "them", "loi_ai"}: bật proxy ẩn danh (None = gửi nguyên văn)."""
     key = doc_key()
     if not key:
         return handler.gui_json({"error": "Chưa có OpenRouter API key. Vào ⚙️ Cài đặt → ☁ Model online để nhập key "
                                           "(đăng ký miễn phí tại openrouter.ai/keys)."}, 400)
-    req = urllib.request.Request(GOC_API + "/chat/completions", data=json.dumps(_tao_body(d)).encode("utf-8"),
+    body = _tao_body(d)
+    tom_an_danh = _che_body(body, bo_loc)
+    bang = bo_loc["bang"] if bo_loc else None
+    kp_chu = an_danh.KhoiPhucDong(bang) if bang else None
+    kp_nghi = an_danh.KhoiPhucDong(bang) if bang else None
+    req = urllib.request.Request(GOC_API + "/chat/completions", data=json.dumps(body).encode("utf-8"),
                                  method="POST", headers=_header(key))
     bat_dau = time.time()
     try:
@@ -365,6 +392,8 @@ def chuyen_tiep_chat(handler, d):
     goi = {}  # index -> {"id", "ten", "ts"}: lời gọi công cụ đến từng mảnh
     ly_do, so_token = "stop", 0
     try:
+        if tom_an_danh and (tom_an_danh["so"] or tom_an_danh.get("loi_ai")):
+            gui({"model": model, "an_danh": tom_an_danh})   # giao diện ghi "🛡 Đã ẩn ..." vào tin nhắn
         with resp:
             while True:
                 dong = resp.readline()
@@ -390,9 +419,13 @@ def chuyen_tiep_chat(handler, d):
                     so_token = c["usage"].get("completion_tokens") or so_token
                 for ch in c.get("choices") or []:
                     delta = ch.get("delta") or {}
-                    msg = {"role": "assistant", "content": delta.get("content") or ""}
-                    if delta.get("reasoning"):
-                        msg["thinking"] = delta["reasoning"]
+                    chu, nghi = delta.get("content") or "", delta.get("reasoning") or ""
+                    if bang:   # proxy ẩn danh lượt về: biến -> giá trị thật (giữ lại biến đang bị cắt ngang)
+                        chu = kp_chu.nap(chu) if chu else ""
+                        nghi = kp_nghi.nap(nghi) if nghi else ""
+                    msg = {"role": "assistant", "content": chu}
+                    if nghi:
+                        msg["thinking"] = nghi
                     for g in delta.get("tool_calls") or []:
                         o = goi.setdefault(g.get("index", len(goi)), {"id": "", "ten": "", "ts": ""})
                         f = g.get("function") or {}
@@ -406,9 +439,19 @@ def chuyen_tiep_chat(handler, d):
                         gui({"model": model, "message": msg, "done": False})
                     if ch.get("finish_reason"):
                         ly_do = ch["finish_reason"]
+        if bang:   # phần còn giữ lại trong bộ khôi phục
+            con_nghi, con_chu = kp_nghi.xa(), kp_chu.xa()
+            if con_nghi or con_chu:
+                msg = {"role": "assistant", "content": con_chu}
+                if con_nghi:
+                    msg["thinking"] = con_nghi
+                gui({"model": model, "message": msg, "done": False})
         if goi:
             ds_goi = [{"id": o["id"] or f"call_{i}", "function": {"name": o["ten"], "arguments": _doc_doi_so(o["ts"])}}
                       for i, o in sorted(goi.items())]
+            if bang:   # tham số công cụ cũng khôi phục -> file Word/Excel tạo trên máy chứa dữ liệu thật
+                for g in ds_goi:
+                    g["function"]["arguments"] = an_danh.khoi_phuc_obj(g["function"]["arguments"], bang)
             gui({"model": model, "message": {"role": "assistant", "content": "", "tool_calls": ds_goi}, "done": False})
         tg = int((time.time() - bat_dau) * 1e9)
         gui({"model": model, "message": {"role": "assistant", "content": ""}, "done": True,

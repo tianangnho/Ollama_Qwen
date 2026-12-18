@@ -73,6 +73,11 @@ CAI_DAT_MAC_DINH = {
     "dung_skill": True,           # cho AI tự chọn skill (cần model gọi được công cụ); gõ /tên-skill luôn dùng được
     "skill_tat": [],              # tên các skill đã tắt
     "skill_thu_muc_them": "",     # thư mục skill thêm, cách nhau bằng ; (ví dụ C:\Users\...\.claude\skills)
+    # --- Proxy ẩn danh khi gửi ra ngoài (model ☁ online), xem an_danh.py ---
+    "an_danh_bat": True,          # thay thông tin nhạy cảm bằng biến [[LOAI_n]] trước khi gửi, khôi phục khi nhận
+    "an_danh_tu_khoa": "",        # từ khóa nhạy cảm thêm, mỗi dòng một từ ("re:" đầu dòng = regex)
+    "an_danh_dung_ai": False,     # dùng model trên máy tìm thêm tên người / tổ chức / địa chỉ (chậm)
+    "an_danh_model": "",          # model trên máy cho việc trên; rỗng = tự chọn
 }
 
 
@@ -113,6 +118,45 @@ skills.khoi_tao(THU_MUC)
 # Dọn dung lượng (⚙️ Cài đặt → 🧹), xem don_dep.py
 import don_dep
 don_dep.khoi_tao(THU_MUC)
+# Proxy ẩn danh cho dữ liệu gửi ra ngoài (chỉ trong app), xem an_danh.py
+import an_danh
+an_danh.khoi_tao(THU_MUC_DATA)
+
+# Model trên máy nên dùng để tìm thông tin nhạy cảm (nhỏ, trả lời thẳng trước)
+MODEL_LOC_UU_TIEN = ["qwen3:4b-instruct", "qwen3:4b-instruct-2507-q4_K_M", "qwen2.5:3b", "qwen3:4b", "qwen2.5:1.5b"]
+
+
+def model_loc_an_danh(cd):
+    """Model Ollama cho bộ lọc AI: cài đặt an_danh_model, rồi theo MODEL_LOC_UU_TIEN, rồi model đầu tiên. "" nếu không có."""
+    muon = str(cd.get("an_danh_model") or "").strip()
+    if muon:
+        return muon
+    try:
+        co = [m.get("name", "") for m in goi_ollama("GET", "/api/tags", timeout=5).get("models") or []]
+    except Exception:
+        return ""
+    for ten in MODEL_LOC_UU_TIEN:
+        if ten in co:
+            return ten
+    return co[0] if co else ""
+
+
+def chuan_bi_an_danh(d):
+    """Bộ lọc cho một lượt chat online (None khi đã tắt). Lớp AI chỉ quét tin của người dùng và kết quả công cụ."""
+    cd = doc_cai_dat()
+    if not cd.get("an_danh_bat", True):
+        return None
+    bo_loc = {"bang": an_danh.BangBien(str(d.get("ma_hoi_thoai") or "")), "cai_dat": cd, "them": [], "loi_ai": ""}
+    if cd.get("an_danh_dung_ai"):
+        model = model_loc_an_danh(cd)
+        if model:
+            doan = [m.get("content") for m in d.get("messages") or [] if m.get("role") in ("user", "tool")]
+            bo_loc["them"], loi = an_danh.tim_bang_ai(doan, goi_ollama, model)
+            if loi:
+                bo_loc["loi_ai"] = f"Bộ lọc AI ({model}) lỗi, chỉ dùng quy tắc: {loi}"
+        else:
+            bo_loc["loi_ai"] = "Chưa có model trên máy cho bộ lọc AI, chỉ dùng quy tắc."
+    return bo_loc
 
 MA_HOI_THOAI = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 CREATE_NO_WINDOW = 0x08000000
@@ -663,6 +707,12 @@ class XuLy(BaseHTTPRequestHandler):
             os.startfile(THU_MUC_DATA)
             return self.gui_json({"ok": True})
 
+        # --- proxy ẩn danh: mở bảng biến của cuộc trò chuyện (chưa có thì mở thư mục) ---
+        if ten == "an-danh/mo" and pt == "POST":
+            p = an_danh.file_bang(str(self._doc_body().get("ma_hoi_thoai") or ""))
+            os.startfile(p if os.path.isfile(p) else an_danh.thu_muc())
+            return self.gui_json({"ok": True, "co_file": os.path.isfile(p)})
+
         # --- dọn dung lượng ---
         if ten == "don-dep" or ten.startswith("don-dep/"):
             return self._api_don_dep(pt, ten[8:])
@@ -690,7 +740,8 @@ class XuLy(BaseHTTPRequestHandler):
         if ten == "chat" and pt == "POST":
             d = self._doc_body()
             if openrouter.la_model_online(d.get("model")):
-                return openrouter.chuyen_tiep_chat(self, d)
+                return openrouter.chuyen_tiep_chat(self, d, chuan_bi_an_danh(d))
+            d.pop("ma_hoi_thoai", None)   # chỉ dùng cho proxy ẩn danh, không gửi cho Ollama
             if d.get("model"):
                 TrangThai.model_da_dung.add(d["model"])
             d["stream"] = True
@@ -747,6 +798,7 @@ class XuLy(BaseHTTPRequestHandler):
             if pt == "DELETE":
                 if os.path.isfile(duong_dan):
                     os.remove(duong_dan)
+                an_danh.xoa_bang(ma)   # bảng biến ẩn danh của cuộc trò chuyện này
                 return self.gui_json({"ok": True})
 
         raise LoiYeuCau(404, "API không tồn tại: " + ten)

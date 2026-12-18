@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Thư viện ngoài cho Agent (chỉ dùng cho file Word/Excel/PDF) - xem DESIGN_AGENT.md mục 7.
+Thư viện ngoài cho Agent (file Word/Excel/PDF và vẽ hình) - xem DESIGN_AGENT.md mục 7.
 
 - Cài bằng `pip install --target thu_vien\\` (thư mục cạnh app.py): không cần quyền admin,
   xóa thư mục thu_vien\\ là gỡ sạch.
@@ -31,6 +31,8 @@ GOI = [  # (tên pip, module import, dùng cho)
     ("openpyxl", "openpyxl", "Excel"),
     ("reportlab", "reportlab", "PDF"),
     ("pypdf", "pypdf", "Đọc PDF"),
+    ("matplotlib", "matplotlib", "Vẽ biểu đồ"),
+    ("pillow", "PIL", "Vẽ sơ đồ, hình"),
 ]
 
 THU_MUC_APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

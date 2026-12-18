@@ -69,8 +69,9 @@ class CoSo(unittest.TestCase):
 
 class TestHangSo(unittest.TestCase):
     def test_goi_va_thu_muc(self):
-        self.assertEqual([g[0] for g in deps.GOI], ["python-docx", "openpyxl", "reportlab", "pypdf"])
-        self.assertEqual([g[1] for g in deps.GOI], ["docx", "openpyxl", "reportlab", "pypdf"])
+        self.assertEqual([g[0] for g in deps.GOI], ["python-docx", "openpyxl", "reportlab", "pypdf",
+                                                    "matplotlib", "pillow"])
+        self.assertEqual([g[1] for g in deps.GOI], ["docx", "openpyxl", "reportlab", "pypdf", "matplotlib", "PIL"])
         self.assertEqual(os.path.normcase(deps.THU_MUC_THU_VIEN),
                          os.path.normcase(os.path.join(THU_MUC_APP, "thu_vien")))
 

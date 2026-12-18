@@ -97,6 +97,16 @@ Hai phần này gửi câu hỏi ra Internet: **không dán tài liệu nội b�
     `1M` = 1 triệu token, `256K` = 256 nghìn token.
   - Bản miễn phí giới hạn số lượt mỗi phút và mỗi ngày; danh sách model thay đổi thường xuyên (bấm 🔄 để tải lại).
   - Agent (🤖) chưa chạy với model online: chọn model offline trong Cài đặt → Model cho Agent.
+- **🛡 Ẩn thông tin nhạy cảm (proxy trong app, mặc định bật)**: trước khi gửi lên OpenRouter, app thay thông tin nhạy cảm
+  bằng biến (`[[EMAIL_1]]`, `[[SDT_1]]`, `[[TEN_1]]`...), khi nhận về thì thay lại giá trị thật. Bảng biến lưu ở
+  `data/an_danh/<mã cuộc trò chuyện>.txt`, không rời khỏi máy.
+  - Tự nhận ra: email, số điện thoại, CCCD/CMND, số tài khoản, mã số thuế, mật khẩu, API key, IP nội bộ, tên người dùng
+    trong đường dẫn `C:\Users\...`. Thêm từ khóa riêng (tên công ty, dự án...) trong ⚙️ Cài đặt; dòng `re:` là regex.
+  - Tùy chọn: dùng model trên máy tìm thêm tên người, tổ chức, địa chỉ (chậm hơn).
+  - Câu trả lời, phần suy nghĩ và file Word/Excel/PDF tạo ra đều chứa giá trị thật.
+  - Bật/tắt: ô **🛡 Ẩn thông tin nhạy cảm** dưới ô nhập (khi chọn model ☁) hoặc trong ⚙️ Cài đặt.
+  - Số tiền, ngày tháng, số phiên bản không bị che (để model còn tính toán được). Ảnh đính kèm không che được.
+  - Chỉ áp dụng cho model ☁ online trong khung chat. 🌐 Chat online (mở trang web) không đi qua proxy này.
 
 ## Skill (SKILL.md)
 
@@ -141,7 +151,18 @@ Hướng dẫn chi tiết cho AI...
 Agent là vòng lặp kiểu AutoGPT chạy ngay trong app với Qwen (không cài AutoGPT thật, không cần Internet):
 nhận mục tiêu → Qwen chọn công cụ → app chạy → Qwen đọc kết quả → lặp đến khi xong.
 Làm được: tạo/đọc file **Word (.docx)**, **Excel (.xlsx)**, **PDF**; đọc/ghi file chữ; chạy **cmd, Python, PowerShell (.ps1)**;
-mở chương trình, chọn cửa sổ, gõ phím, nhấp chuột, đọc giao diện, chụp màn hình, dùng clipboard.
+mở chương trình, chọn cửa sổ, gõ phím, nhấp chuột, đọc giao diện, chụp màn hình, dùng clipboard;
+**vẽ hình** ra ảnh PNG/JPG (ảnh hiện ngay trong tin nhắn):
+
+| Công cụ | Vẽ gì | Ví dụ yêu cầu |
+|---|---|---|
+| `ve_bieu_do` | Biểu đồ cột, cột chồng, cột ngang, đường, miền, tròn, phân tán (matplotlib) | *"Vẽ biểu đồ cột doanh thu T1=12, T2=18, T3=9 triệu"* |
+| `ve_so_do` | Sơ đồ các bước nối bằng mũi tên, tự dàn trang; bước có dấu `?` thành ô quyết định | *"Vẽ sơ đồ quy trình xin nghỉ phép"* |
+| `ve_hinh` | Hình tự do: chữ nhật, tròn, elip, đường, mũi tên, đa giác, chữ, chèn ảnh | *"Vẽ ngôi nhà và mặt trời"* |
+
+AI chỉ vẽ bằng hình khối và biểu đồ, không tạo được ảnh chụp/tranh vẽ chi tiết như AI tạo ảnh.
+Cần thư viện `matplotlib` và `pillow`: 🤖 Agent → 📚 Thư viện → Cài thư viện.
+Model nhỏ (qwen3:4b) vẽ qua Agent; model lớn hơn hoặc model ☁ online gọi công cụ vẽ ngay trong chat.
 
 Nên dùng model `qwen3:4b` trở lên (hoặc `qwen3:8b` nếu máy đủ RAM). Model quá nhỏ hay chọn sai công cụ.
 
@@ -195,6 +216,8 @@ Phần chat và phần lõi Agent chỉ dùng thư viện chuẩn Python. Riêng
 | `openpyxl` | Tạo/đọc/sửa Excel |
 | `reportlab` | Tạo PDF (nhúng font Arial/Segoe UI của Windows, tiếng Việt có dấu hiện đúng) |
 | `pypdf` | Đọc PDF |
+| `matplotlib` | Vẽ biểu đồ (`ve_bieu_do`) |
+| `pillow` | Vẽ sơ đồ và hình (`ve_so_do`, `ve_hinh`); thường đã có sẵn vì `reportlab` cần |
 
 - Cài vào thư mục `thu_vien\` cạnh `app.py` (`pip install --target`), **không cần quyền Administrator**, không đụng Python của máy.
   Xóa thư mục `thu_vien\` là gỡ sạch.
@@ -234,6 +257,7 @@ Muốn model mạnh hơn (ví dụ `qwen3:8b`, ~5 GB, chậm hơn khoảng 2 l�
 | `index.html`, `markdown.js` | Giao diện |
 | `chat_online.js` | Hộp 🌐 Chat online (danh sách trang chat) |
 | `openrouter.py` | Nối model miễn phí OpenRouter: danh sách model, ghi chú, chuyển đổi chat |
+| `an_danh.py` | Proxy ẩn danh: thay thông tin nhạy cảm bằng biến trước khi gửi ra ngoài, khôi phục khi nhận về |
 | `don_dep.py` | Dọn dung lượng: đo và xóa trong danh sách thư mục cố định của app, xóa cuộc trò chuyện cũ |
 | `skills.py`, `skills.js`, `skills/` | Skill dạng SKILL.md: đọc skill (phần nền), hộp 🧩 và lệnh `/` (giao diện), các skill |
 | `setup.bat` | Cài đặt trên máy mới (Python, Ollama, model, thư viện Agent, shortcut) |

@@ -20,6 +20,8 @@ MUC = [
      ["__pycache__", "agent/__pycache__", "tests/__pycache__"], "thu_muc", True),
     ("log", "Nhật ký (log)", "app.log, nhật ký Agent, nhật ký cài đặt. Chỉ dùng khi cần tìm lỗi.",
      ["data/app.log", "data/agent/audit.log", "data/setup.log"], "lam_rong", True),
+    ("an_danh", "Bảng biến ẩn danh", "Các file biến của proxy ẩn danh (data/an_danh). Câu trả lời cũ đã được "
+     "khôi phục sẵn nên không mất gì; lần hỏi sau sẽ tạo biến mới.", ["data/an_danh"], "thu_muc", False),
     ("agent_runs", "Lịch sử chạy Agent", "Mất danh sách các lần chạy trong tab Lịch sử của 🤖 Agent.",
      ["data/agent/runs"], "thu_muc", False),
     ("sao_luu", "Bản sao lưu khi áp dụng code", "Mất nút ↩ Hoàn tác cho những lần đã 💾 Áp dụng vào file.",
@@ -174,6 +176,11 @@ def xoa_hoi_thoai(thu_muc_ht, so_ngay, tru):
             os.remove(p)
             kq["so"] += 1
             kq["byte"] += b
+            # bảng biến ẩn danh đi kèm (data/an_danh/<mã>.txt)
+            bang = os.path.join(_thu_muc_app, "data", "an_danh", os.path.basename(p)[:-5] + ".txt")
+            if os.path.isfile(bang):
+                kq["byte"] += os.path.getsize(bang)
+                os.remove(bang)
         except OSError as e:
             kq["loi"].append(f"{os.path.basename(p)}: {e.strerror or e}")
     kq["loi"] = kq["loi"][:20]

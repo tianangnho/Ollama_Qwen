@@ -336,6 +336,9 @@ dialog::backdrop { background: rgba(10, 8, 20, .45); }
 .bang-online td.mo { font-size: 12.5px; line-height: 1.4; min-width: 200px; }
 .bang-online tr.mo-di td { opacity: .6; }
 footer .ghi-chu.online { color: var(--canh-bao); }
+footer .ghi-chu label.an-danh-nhanh { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-weight: 600; cursor: pointer; }
+.hop-an-danh { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--vien); border-radius: 10px; background: var(--nen); }
+.hop-an-danh textarea { width: 100%; margin-top: 4px; }
 .the-dang-dung { font-size: 11.5px; background: var(--chinh-nhat); color: var(--chinh-dam); padding: 1px 8px; border-radius: 999px; margin-left: 6px; }
 .goi-y { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .goi-y button { border: 1px solid var(--vien); background: var(--nen); border-radius: 10px; padding: 8px 10px; text-align: left; font-size: 13px; }
@@ -373,6 +376,8 @@ footer .ghi-chu.online { color: var(--canh-bao); }
   background: var(--nen-2); box-shadow: var(--bong); max-width: 520px;
 }
 .the-file-kq .icon { font-size: 24px; line-height: 1; }
+.anh-kq { display: block; max-width: 100%; max-height: 480px; margin: 6px 0 4px; border: 1px solid var(--vien); border-radius: 10px; background: #fff; cursor: zoom-in; }
+.ag-anh-kq { display: block; max-width: 100%; max-height: 220px; margin: 2px 0 6px 28px; border: 1px solid var(--vien); border-radius: 8px; background: #fff; }
 .the-file-kq .ten { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .the-file-kq .ten b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .the-file-kq .ten small { color: var(--chu-phu); font-size: 12px; }
@@ -640,6 +645,19 @@ a.nut { text-decoration: none; color: inherit; display: inline-flex; align-items
           Key lưu trong <code>data/openrouter_key.txt</code> (đã loại khỏi git). Model miễn phí giới hạn số lượt mỗi phút và mỗi ngày;
           danh sách thay đổi thường xuyên. Một số hãng có thể lưu câu hỏi: không gửi tài liệu nội bộ.</small>
         <div class="hang"><button type="button" class="nut nho" id="orTaiLai">🔄 Tải lại danh sách model miễn phí</button></div>
+        <div class="hop-an-danh">
+          <label><input type="checkbox" id="anDanhBat"> <b>🛡 Ẩn thông tin nhạy cảm trước khi gửi ra ngoài</b> (khuyên bật)</label>
+          <small class="giai-thich">Proxy trong app: trước khi gửi lên OpenRouter, email, số điện thoại, CCCD, số tài khoản, mã số thuế,
+            mật khẩu, API key, IP nội bộ, tên người dùng trong đường dẫn và từ khóa bên dưới được thay bằng biến như
+            <code>[[EMAIL_1]]</code>. Bảng biến lưu trong <code>data/an_danh/</code> (không rời khỏi máy); câu trả lời và file
+            tạo ra được khôi phục giá trị thật trước khi hiện cho bạn.</small>
+          <label style="display:block">Từ khóa nhạy cảm thêm <small>(mỗi dòng một từ: tên công ty, tên dự án, tên người...; dòng bắt đầu
+            bằng <code>re:</code> là biểu thức chính quy, ví dụ <code>re:RENESAS-\d+</code>)</small>
+            <textarea id="anDanhTuKhoa" rows="3" spellcheck="false" placeholder="Renesas&#10;Phú Long&#10;re:[A-Z]{2,}-\d{3,}"></textarea></label>
+          <label><input type="checkbox" id="anDanhDungAi"> Dùng model trên máy tìm thêm tên người, tổ chức, địa chỉ
+            <small class="giai-thich">(chậm hơn: mỗi tin nhắn mới mất thêm vài chục giây trên máy yếu)</small></label>
+          <div class="hang"><button type="button" class="nut nho" id="anDanhMo">📂 Mở bảng biến của cuộc trò chuyện này</button></div>
+        </div>
         <div id="bangModelOnline"></div>
       </section>
       <section>
@@ -1040,8 +1058,17 @@ function capNhatGhiChuMay() {
   const m = laModelOnline(ten) ? dsModelOnline.find((x) => x.name === ten) : null;
   if (laModelOnline(ten)) {
     el.classList.add('online');
-    el.textContent = `☁ ${m ? m.ten_hien + ' — ' + m.ghi_chu + ' ' : ''}Câu hỏi được gửi lên OpenRouter qua Internet, ` +
-      'không dán tài liệu nội bộ. Bản miễn phí giới hạn số lượt mỗi ngày.';
+    el.textContent = `☁ ${m ? m.ten_hien + ' — ' + m.ghi_chu + ' ' : ''}Câu hỏi được gửi lên OpenRouter qua Internet. ` +
+      'Bản miễn phí giới hạn số lượt mỗi ngày.';
+    // checkbox nhanh cho proxy ẩn danh (cùng cài đặt với ⚙️ Cài đặt)
+    const nhan = document.createElement('label');
+    nhan.className = 'an-danh-nhanh';
+    nhan.title = 'Thay email, SĐT, CCCD, số tài khoản, mật khẩu, từ khóa nhạy cảm... bằng biến trước khi gửi, khôi phục khi nhận';
+    const o = document.createElement('input');
+    o.type = 'checkbox'; o.checked = caiDat.an_danh_bat !== false;
+    o.onchange = () => { luuCaiDat({ an_danh_bat: o.checked }); if ($('#anDanhBat')) $('#anDanhBat').checked = o.checked; };
+    nhan.append(o, document.createTextNode('🛡 Ẩn thông tin nhạy cảm'));
+    el.appendChild(nhan);
   } else {
     el.classList.remove('online');
     el.textContent = '🔒 Chạy offline — dữ liệu không rời khỏi máy. AI có thể trả lời sai, hãy kiểm tra lại thông tin quan trọng.';
@@ -1113,6 +1140,26 @@ $('#orKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.prev
 $('#orXoaKey').onclick = () => { if (confirm('Xóa OpenRouter key đã lưu trên máy này?')) luuKeyOpenRouter(''); };
 $('#orTaiLai').onclick = async () => { toast('🔄 Đang lấy danh sách model miễn phí...'); await taiDsModel(true); veModelOnline(); };
 $('#orLayKey').onclick = () => window.open('https://openrouter.ai/keys', '_blank', 'noopener');
+
+// ---- proxy ẩn danh (an_danh.py): cài đặt trong mục ☁ Model online
+function veAnDanh() {
+  $('#anDanhBat').checked = caiDat.an_danh_bat !== false;
+  $('#anDanhTuKhoa').value = caiDat.an_danh_tu_khoa || '';
+  $('#anDanhDungAi').checked = !!caiDat.an_danh_dung_ai;
+}
+$('#anDanhBat').onchange = (e) => {
+  luuCaiDat({ an_danh_bat: e.target.checked });
+  capNhatGhiChuMay();
+  if (!e.target.checked) toast('⚠️ Đã tắt ẩn thông tin: câu hỏi gửi lên model online sẽ giữ nguyên văn.', 'loi');
+};
+$('#anDanhTuKhoa').onchange = (e) => luuCaiDat({ an_danh_tu_khoa: e.target.value });
+$('#anDanhDungAi').onchange = (e) => luuCaiDat({ an_danh_dung_ai: e.target.checked });
+$('#anDanhMo').onclick = async () => {
+  try {
+    const d = await api('an-danh/mo', { body: { ma_hoi_thoai: hoiThoai ? hoiThoai.id : '' } });
+    if (!d.co_file) toast('Cuộc trò chuyện này chưa có biến nào (chưa gửi gì nhạy cảm ra ngoài). Đã mở thư mục bảng biến.');
+  } catch (e) { toast(e.message, 'loi'); }
+};
 
 async function layThongTinModel(ten) {
   if (!ten) return { thinking: false };
@@ -1499,6 +1546,7 @@ async function chayAI() {
   const body = {
     model,
     messages: msgsAPI,
+    ma_hoi_thoai: hoiThoai.id,   // proxy ẩn danh (model online) lưu bảng biến theo cuộc trò chuyện
     stream: true,
     keep_alive: caiDat.keep_alive === '-1' ? -1 : (caiDat.keep_alive || '30m'),
     options: { temperature: Number(caiDat.nhiet_do ?? 0.7), num_ctx: Number(caiDat.num_ctx || 8192) },
@@ -1542,6 +1590,14 @@ async function chayAI() {
       }
       await docLuong(res, (d) => {
         if (d.error) throw new Error(d.error);
+        if (d.an_danh) {   // proxy ẩn danh báo đã che những gì trước khi gửi ra ngoài
+          m.buoc = m.buoc || [];
+          const ad = d.an_danh;
+          if (ad.so) m.buoc.push({ moTa: `🛡 Đã ẩn ${ad.so} thông tin nhạy cảm trước khi gửi ra ngoài (${ad.chu}); đã khôi phục trong câu trả lời` });
+          if (ad.loi_ai) m.buoc.push({ moTa: '🛡 ' + ad.loi_ai, loi: true });
+          veLai();
+          return;
+        }
         const msg = d.message || {};
         if (msg.thinking) {
           if (!batDauNghi) batDauNghi = Date.now();
@@ -1736,6 +1792,7 @@ function moCaiDat() {
   veCaiDatAgent();
   veBangModel();
   veModelOnline();
+  veAnDanh();
   veDonDep();
   if (!h.open) h.showModal();
 }
@@ -2399,7 +2456,7 @@ function veFileKetQua(hop, files) {
     const b = document.createElement('b');
     b.textContent = ten; b.title = f.p;
     const nho = document.createElement('small');
-    nho.textContent = ({ docx: 'File Word', xlsx: 'File Excel', pdf: 'File PDF' }[duoi] || 'File ' + duoi.toUpperCase()) +
+    nho.textContent = ({ docx: 'File Word', xlsx: 'File Excel', pdf: 'File PDF', png: 'Ảnh PNG', jpg: 'Ảnh JPG', jpeg: 'Ảnh JPG' }[duoi] || 'File ' + duoi.toUpperCase()) +
       (f.p.includes('/') ? ' · ' + f.p : '') + (f.run_id && f.run_id !== 'chat' ? ' · do Agent tạo' : '');
     khoiTen.append(b, nho);
     const tai = document.createElement('a');
@@ -2410,6 +2467,15 @@ function veFileKetQua(hop, files) {
     mo.dataset.hd = 'mofile'; mo.dataset.k = k;
     the.append(ic, khoiTen, tai, mo);
     hop.appendChild(the);
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(duoi)) {   // ảnh Agent vẽ: xem ngay trong tin nhắn
+      const anh = document.createElement('img');
+      anh.className = 'anh-kq'; anh.alt = ten; anh.loading = 'lazy';
+      anh.src = urlFileAgent(f.run_id, f.p);
+      anh.title = 'Bấm để mở ảnh';
+      anh.onclick = () => moFileKetQua(f);
+      anh.onerror = () => anh.remove();   // file đã bị xóa (🧹 Dọn dung lượng)
+      hop.appendChild(anh);
+    }
   });
 }
 

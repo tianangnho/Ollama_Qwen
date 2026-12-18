@@ -336,7 +336,15 @@
     moNut.title = 'Mở file bằng chương trình mặc định trên máy';
     moNut.onclick = () => moFile(runId, p);
     dong.append(tai, moNut);
-    return dong;
+    if (!/\.(png|jpe?g|gif|webp)$/i.test(p)) return dong;
+    // Ảnh Agent vẽ (ve_bieu_do / ve_so_do / ve_hinh): hiện ảnh nhỏ ngay dưới dòng file
+    const khoi = tao('div', 'ag-file-khoi');
+    const anh = tao('img', 'ag-anh-kq');
+    anh.src = urlFile(runId, p);
+    anh.alt = p; anh.loading = 'lazy';
+    anh.onerror = () => anh.remove();
+    khoi.append(dong, anh);
+    return khoi;
   }
 
   async function moFile(runId, p) {

@@ -34,10 +34,12 @@ from agent.kieu import CAC_NHOM, NHOM_DOC, NHOM_GHI, Ctx, LoiTool, ToolDef, loi,
 # ---------------------------------------------------------------------------
 CHAT_TOOLS = ["tao_docx", "doc_docx", "tao_xlsx", "doc_xlsx", "sua_xlsx", "tao_pdf", "doc_pdf",
               "ghi_file", "doc_file", "liet_ke_thu_muc",
-              "markdown_sang_docx", "markdown_sang_xlsx", "markdown_sang_pdf"]
+              "markdown_sang_docx", "markdown_sang_xlsx", "markdown_sang_pdf",
+              "ve_bieu_do", "ve_so_do", "ve_hinh"]
 # Bộ tool gọn cho model nhỏ (< 6B, mục 13.2): chỉ cần viết markdown
 CHAT_TOOLS_GON = ["markdown_sang_docx", "markdown_sang_xlsx", "markdown_sang_pdf"]
-MODULE_TOOL = ["tools_file", "tools_exec", "tools_office", "tools_desktop", "tools_markdown"]  # trong gói agent
+MODULE_TOOL = ["tools_file", "tools_exec", "tools_office", "tools_desktop", "tools_markdown",
+               "tools_ve"]  # trong gói agent
 
 TOI_DA_SU_KIEN = 2000          # số sự kiện giữ lại mỗi run
 TOI_DA_KQ_MODEL = 6000         # ký tự kết quả tool gửi cho model
@@ -257,7 +259,8 @@ SCHEMA_GIAO_AGENT = {
     "type": "function",
     "function": {
         "name": "giao_agent",
-        "description": "Giao việc phức tạp (nhiều bước, chạy script, điều khiển phần mềm khác) cho Agent",
+        "description": ("Giao việc phức tạp (nhiều bước, chạy script, điều khiển phần mềm khác, vẽ biểu đồ / "
+                        "sơ đồ / hình ảnh) cho Agent"),
         "parameters": {"type": "object",
                        "properties": {"muc_tieu": {"type": "string",
                                                    "description": "Mục tiêu đầy đủ, rõ ràng cho Agent"}},
@@ -268,8 +271,9 @@ SCHEMA_GIAO_AGENT_GON = {   # bản mô tả ngắn + ví dụ cho model nhỏ (
     "type": "function",
     "function": {
         "name": "giao_agent",
-        "description": ("Giao việc nhiều bước (chạy lệnh, chạy script, điều khiển phần mềm khác) cho Agent. "
-                        "Ví dụ: {\"muc_tieu\": \"Chạy lệnh dir rồi ghi kết quả vào dir.txt\"}"),
+        "description": ("Giao việc nhiều bước (chạy lệnh, chạy script, điều khiển phần mềm khác, vẽ biểu đồ / sơ đồ / "
+                        "hình ảnh) cho Agent. Ví dụ: {\"muc_tieu\": \"Vẽ biểu đồ cột doanh thu T1=12, T2=18, T3=9 "
+                        "ra file doanh_thu.png\"}"),
         "parameters": {"type": "object",
                        "properties": {"muc_tieu": {"type": "string", "description": "Việc cần làm, viết rõ ràng"}},
                        "required": ["muc_tieu"]},
