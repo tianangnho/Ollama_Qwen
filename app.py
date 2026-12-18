@@ -23,6 +23,7 @@ import threading
 import time
 import traceback
 import urllib.error
+import urllib.parse
 import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -44,6 +45,8 @@ FILE_TINH = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/markdown.js": ("markdown.js", "text/javascript; charset=utf-8"),
     "/agent.js": ("agent.js", "text/javascript; charset=utf-8"),
+    "/chat_online.js": ("chat_online.js", "text/javascript; charset=utf-8"),
+    "/skills.js": ("skills.js", "text/javascript; charset=utf-8"),
 }
 
 CAI_DAT_MAC_DINH = {
@@ -66,6 +69,10 @@ CAI_DAT_MAC_DINH = {
     "agent_gioi_han_giay": 60,
     "chat_dung_agent": True,      # chat thường được gọi tool tạo file Office/PDF
     "chat_tool_gon": "auto",      # "auto" (model < 6B dùng bộ tool markdown gọn) | "bat" | "tat" — mục 13.2
+    # --- Skill (SKILL.md, xem skills.py) ---
+    "dung_skill": True,           # cho AI tự chọn skill (cần model gọi được công cụ); gõ /tên-skill luôn dùng được
+    "skill_tat": [],              # tên các skill đã tắt
+    "skill_thu_muc_them": "",     # thư mục skill thêm, cách nhau bằng ; (ví dụ C:\Users\...\.claude\skills)
 }
 
 
@@ -96,6 +103,16 @@ except Exception as _e:
     agent_api = None
     _LOI_AGENT = str(_e)
 agent_core = None
+
+# Model online miễn phí trên OpenRouter (tên "or:<id>"), xem openrouter.py
+import openrouter
+openrouter.khoi_tao(THU_MUC_DATA)
+# Skill dạng SKILL.md (thư mục skills/ + thư mục thêm trong cài đặt), xem skills.py
+import skills
+skills.khoi_tao(THU_MUC)
+# Dọn dung lượng (⚙️ Cài đặt → 🧹), xem don_dep.py
+import don_dep
+don_dep.khoi_tao(THU_MUC)
 
 MA_HOI_THOAI = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 CREATE_NO_WINDOW = 0x08000000
@@ -646,11 +663,25 @@ class XuLy(BaseHTTPRequestHandler):
             os.startfile(THU_MUC_DATA)
             return self.gui_json({"ok": True})
 
+        # --- dọn dung lượng ---
+        if ten == "don-dep" or ten.startswith("don-dep/"):
+            return self._api_don_dep(pt, ten[8:])
+
+        # --- skill ---
+        if ten == "skills" or ten.startswith("skills/"):
+            return self._api_skill(pt, ten[7:])
+
+        # --- model online (OpenRouter) ---
+        if ten.startswith("openrouter/"):
+            return self._api_openrouter(pt, ten[11:])
+
         # --- model ---
         if ten == "models" and pt == "GET":
             return self.gui_json(goi_ollama("GET", "/api/tags", timeout=10))
         if ten == "show" and pt == "POST":
             d = self._doc_body()
+            if openrouter.la_model_online(d.get("model")):
+                return self.gui_json(openrouter.thong_tin(d["model"]))
             kq = goi_ollama("POST", "/api/show", {"model": d.get("model", "")}, timeout=20)
             return self.gui_json({
                 "capabilities": kq.get("capabilities") or [],
@@ -658,6 +689,8 @@ class XuLy(BaseHTTPRequestHandler):
             })
         if ten == "chat" and pt == "POST":
             d = self._doc_body()
+            if openrouter.la_model_online(d.get("model")):
+                return openrouter.chuyen_tiep_chat(self, d)
             if d.get("model"):
                 TrangThai.model_da_dung.add(d["model"])
             d["stream"] = True
@@ -667,7 +700,7 @@ class XuLy(BaseHTTPRequestHandler):
             return self.chuyen_tiep_stream("/api/pull", {"model": d.get("model", ""), "stream": True})
         if ten == "unload" and pt == "POST":  # gỡ model khỏi RAM (khi người dùng đổi sang model khác)
             ten_model = self._doc_body().get("model", "")
-            if ten_model:
+            if ten_model and not openrouter.la_model_online(ten_model):
                 goi_ollama("POST", "/api/generate", {"model": ten_model, "keep_alive": 0}, timeout=15)
                 TrangThai.model_da_dung.discard(ten_model)
             return self.gui_json({"ok": True})
@@ -717,6 +750,67 @@ class XuLy(BaseHTTPRequestHandler):
                 return self.gui_json({"ok": True})
 
         raise LoiYeuCau(404, "API không tồn tại: " + ten)
+
+    def _api_don_dep(self, pt, ten):
+        def so_ngay(gt):
+            try:
+                return max(0, int(gt or 0))
+            except (TypeError, ValueError):
+                raise LoiYeuCau(400, "Số ngày không hợp lệ")
+        if ten == "" and pt == "GET":
+            return self.gui_json(don_dep.thong_ke())
+        if ten == "" and pt == "POST":
+            kq = don_dep.don(self._doc_body().get("muc") or [])
+            ghi_log("Dọn dung lượng:", kq["so_file"], "file,", kq["byte"], "byte")
+            return self.gui_json(kq)
+        if ten == "hoi-thoai":
+            if pt == "GET":
+                tham_so = dict(x.split("=", 1) for x in (self.path.split("?", 1) + [""])[1].split("&") if "=" in x)
+                tru = [urllib.parse.unquote(x) for x in tham_so.get("tru", "").split(",") if x]
+                return self.gui_json(don_dep.thong_ke_hoi_thoai(THU_MUC_HOI_THOAI, so_ngay(tham_so.get("ngay")), tru))
+            if pt == "POST":
+                d = self._doc_body()
+                kq = don_dep.xoa_hoi_thoai(THU_MUC_HOI_THOAI, so_ngay(d.get("ngay")), d.get("tru") or [])
+                ghi_log("Xóa cuộc trò chuyện:", kq["so"], "cuộc")
+                return self.gui_json(kq)
+        raise LoiYeuCau(404, "Không tìm thấy")
+
+    def _api_skill(self, pt, ten):
+        cd = doc_cai_dat()
+        try:
+            if ten == "" and pt == "GET":
+                return self.gui_json({"skills": skills.danh_sach(cd), "thu_muc": skills.cac_thu_muc(cd)})
+            if ten == "doc" and pt == "POST":
+                return self.gui_json(skills.doc_skill(cd, str(self._doc_body().get("ten") or "")))
+            if ten == "file" and pt == "POST":
+                d = self._doc_body()
+                return self.gui_json(skills.doc_file(cd, str(d.get("ten") or ""), d.get("duong_dan")))
+            if ten == "mo" and pt == "POST":  # mở thư mục skills/ trong Explorer
+                os.startfile(skills.thu_muc_chinh())
+                return self.gui_json({"ok": True})
+        except ValueError as e:
+            raise LoiYeuCau(400, str(e))
+        raise LoiYeuCau(404, "Không tìm thấy")
+
+    def _api_openrouter(self, pt, ten):
+        if ten == "models" and pt == "GET":
+            lam_moi = "moi=1" in (self.path.split("?", 1)[1] if "?" in self.path else "")
+            try:
+                ds = openrouter.danh_sach_model(lam_moi)
+                loi = ""
+            except Exception as e:
+                ds, loi = [], f"Không lấy được danh sách model của OpenRouter ({e}). Máy có Internet không?"
+            return self.gui_json(dict(openrouter.trang_thai_key(), models=ds, khac=openrouter.danh_sach_khac(), loi=loi))
+        if ten == "key":
+            if pt == "GET":
+                return self.gui_json(openrouter.trang_thai_key())
+            if pt == "PUT":
+                try:
+                    openrouter.ghi_key(self._doc_body().get("key", ""))
+                except ValueError as e:
+                    raise LoiYeuCau(400, str(e))
+                return self.gui_json(openrouter.trang_thai_key())
+        raise LoiYeuCau(404, "Không tìm thấy")
 
     def _api_du_an(self, pt, ten):
         if ten == "ws" and pt == "GET":  # thông tin thư mục + danh sách file

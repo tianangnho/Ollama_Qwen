@@ -1,0 +1,7 @@
+# Dữ liệu cá nhân của app: lịch sử trò chuyện, cài đặt, log, file AI tạo, key OpenRouter
+# (app tự tạo lại thư mục khi chạy)
+data/
+
+# File biên dịch tạm của Python
+__pycache__/
+*.pyc

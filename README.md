@@ -75,6 +75,50 @@ App mở trong một cửa sổ riêng (dùng Edge ở chế độ app, không c
 | Lịch sử | Cột bên trái: tìm, đổi tên ✏️, xóa 🗑️ |
 | Làm việc với source code | Bấm **📁 Dự án** (góc trên bên phải) → chọn thư mục. Xem mục bên dưới |
 | Tạo file Word/Excel/PDF, chạy lệnh, điều khiển phần mềm | Gõ yêu cầu ngay trong chat, hoặc bấm **🤖 Agent**. Xem mục [Agent](#agent--tạo-file-chạy-lệnh-điều-khiển-phần-mềm) |
+| 🌐 Chat online | Mở trang chat miễn phí (ChatGPT, Gemini, Claude, Grok, Qwen, Copilot, Kimi, DeepSeek, Mistral Vibe) trong trình duyệt. Xem mục [Online](#dùng-ai-online-cần-internet) |
+| ☁ Model online miễn phí | Chọn nhóm **☁ Online miễn phí · OpenRouter** trong ô chọn model (cần key) |
+| 🧩 Skill | Bấm 🧩 cạnh 📎, hoặc gõ `/` ở đầu câu hỏi. Xem mục [Skill](#skill-skillmd) |
+| 🧹 Ổ đĩa đầy | ⚙️ Cài đặt → **🧹 Dọn dung lượng**: chọn mục cần xóa (file tạm, log, cache, file AI đã tạo, bộ cài...), hoặc xóa các cuộc trò chuyện cũ hơn 7/30/90/180 ngày. Phần lớn dung lượng thường là model Ollama: xóa model không dùng ở mục "Model đã có trên máy" |
+
+## Dùng AI online (cần Internet)
+
+Hai phần này gửi câu hỏi ra Internet: **không dán tài liệu nội bộ, mật khẩu, dữ liệu cá nhân**.
+
+- **🌐 Chat online** (nút trên thanh trên cùng): mở trang chat của hãng trong tab trình duyệt (các trang này chặn
+  nhúng vào app). Câu hỏi đang gõ được chép vào clipboard để dán; trang có dấu ⚡ được điền sẵn câu hỏi.
+  Sửa danh sách trang trong mảng `DS_CHAT_ONLINE` ở đầu `chat_online.js`.
+- **☁ Model online miễn phí (OpenRouter)**: dùng ngay trong khung chat như model trên máy (suy nghĩ sâu, tạo file
+  Word/Excel/PDF vẫn chạy).
+  1. Đăng ký và lấy key miễn phí tại https://openrouter.ai/keys
+  2. ⚙️ Cài đặt → **☁ Model online miễn phí** → dán key → **Lưu key** (lưu ở `data/openrouter_key.txt`, đã loại
+     khỏi git). Hoặc đặt biến môi trường `OPENROUTER_API_KEY`.
+  3. Chọn model trong nhóm ☁ của ô chọn model. Bảng trong Cài đặt cho biết ngữ cảnh, đầu vào và model mạnh về gì.
+  - **Ngữ cảnh** là lượng chữ model đọc được một lần (câu hỏi + lịch sử + file đính kèm), tính bằng token;
+    `1M` = 1 triệu token, `256K` = 256 nghìn token.
+  - Bản miễn phí giới hạn số lượt mỗi phút và mỗi ngày; danh sách model thay đổi thường xuyên (bấm 🔄 để tải lại).
+  - Agent (🤖) chưa chạy với model online: chọn model offline trong Cài đặt → Model cho Agent.
+
+## Skill (SKILL.md)
+
+Skill là bộ hướng dẫn chuyên cho một loại việc, cùng định dạng với skill của Claude. Mỗi skill là một thư mục
+trong `skills/` có file `SKILL.md`:
+
+```
+---
+name: ten-skill
+description: Skill làm gì và khi nào dùng (AI đọc dòng này để quyết định).
+---
+Hướng dẫn chi tiết cho AI...
+```
+
+- **AI tự chọn**: mỗi lần hỏi app chỉ gửi tên + mô tả các skill; model thấy khớp thì tự đọc toàn bộ skill
+  (cần model gọi được công cụ: qwen3, qwen2.5, GLM, Gemma 4...).
+- **Chọn tay**: gõ `/ten-skill` ở đầu câu hỏi (gõ `/` để hiện gợi ý, Tab để chọn). Dùng được với mọi model.
+- Skill đã dùng được nhớ trong cuộc trò chuyện (chip 🧩 trên ô nhập, bấm ✕ để bỏ).
+- Bấm 🧩 để bật/tắt từng skill, mở thư mục `skills/`, hoặc thêm thư mục skill khác (ví dụ
+  `%USERPROFILE%\.claude\skills` để dùng chung skill của Claude).
+- File khác trong thư mục skill (ví dụ `references/mau.md`) thì AI đọc thêm khi cần. App không chạy script trong skill.
+- Có sẵn skill mẫu `van-ban-hanh-chinh` (đơn từ, giấy đề nghị, thông báo đúng thể thức).
 
 ## Đọc và sửa source code trong một thư mục
 
@@ -188,6 +232,10 @@ Muốn model mạnh hơn (ví dụ `qwen3:8b`, ~5 GB, chậm hơn khoảng 2 l�
 |---|---|
 | `app.py` | Phần nền: server nội bộ (127.0.0.1:8686), tự bật Ollama, lưu lịch sử. Chỉ dùng thư viện chuẩn Python |
 | `index.html`, `markdown.js` | Giao diện |
+| `chat_online.js` | Hộp 🌐 Chat online (danh sách trang chat) |
+| `openrouter.py` | Nối model miễn phí OpenRouter: danh sách model, ghi chú, chuyển đổi chat |
+| `don_dep.py` | Dọn dung lượng: đo và xóa trong danh sách thư mục cố định của app, xóa cuộc trò chuyện cũ |
+| `skills.py`, `skills.js`, `skills/` | Skill dạng SKILL.md: đọc skill (phần nền), hộp 🧩 và lệnh `/` (giao diện), các skill |
 | `setup.bat` | Cài đặt trên máy mới (Python, Ollama, model, thư viện Agent, shortcut) |
 | `cai_dat/` | Bộ cài Python/Ollama do setup tải về, `wheels\` = thư viện Agent tải sẵn (có thể xóa sau khi cài) |
 | `Mo_Qwen.bat` | Mở app |
@@ -221,3 +269,8 @@ File mới của Agent:
 - **"Không đủ RAM"**: chọn model nhỏ hơn hoặc giảm "Độ dài ngữ cảnh" trong ⚙️ Cài đặt.
 - **Cửa sổ không mở**: xem `data/app.log`, hoặc chạy `python app.py` trong terminal để xem lỗi.
 - Chạy thử phần nền, không mở cửa sổ: `python app.py --dev`, rồi mở http://127.0.0.1:8686/
+
+## Tác giả
+
+- Người lập trình: **Hoang Nguyen**
+- Email: hoangmechatronics@gmail.com

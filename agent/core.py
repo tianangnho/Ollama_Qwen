@@ -527,6 +527,9 @@ def bat_dau(muc_tieu, *, model="", thu_muc="", toi_da_buoc=0):
     model = (model or "").strip() or str(cd.get("agent_model") or "").strip() or str(cd.get("model") or "").strip()
     if not model:
         raise ValueError("Chưa chọn model")
+    if model.startswith("or:"):  # model online OpenRouter: Agent chỉ gọi Ollama trên máy
+        raise ValueError("Agent chỉ chạy được với model trên máy (Ollama). Vào ⚙️ Cài đặt → Model cho Agent "
+                         "để chọn một model offline như qwen3:8b.")
     goc = _goc_lam_viec(cd, thu_muc)
     try:
         n = int(toi_da_buoc or cd.get("agent_toi_da_buoc") or 20)

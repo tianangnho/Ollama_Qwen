@@ -86,7 +86,7 @@ code, pre, .mono { font-family: "Cascadia Code", "Cascadia Mono", Consolas, "Cou
 .muc-file small { color: var(--chu-phu); font-size: 11px; white-space: nowrap; }
 .ghi-chu-du-an { font-size: 12px; color: var(--chu-phu); padding: 8px 14px 12px; border-top: 1px solid var(--vien); }
 #btnDuAn { font-size: 14px; display: inline-flex; align-items: center; gap: 5px; max-width: 170px; }
-#chonModel { max-width: 230px; } #chonCheDo { max-width: 190px; }
+#chonModel { max-width: 320px; } #chonCheDo { max-width: 190px; }
 #btnDuAn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #btnDuAn.dang-bat { background: var(--chinh-nhat); color: var(--chinh-dam); border-color: var(--vien); font-weight: 600; }
 .buoc-cong-cu { font-size: 13px; color: var(--chu-phu); margin: 0 0 8px; display: flex; flex-direction: column; gap: 1px; }
@@ -252,6 +252,19 @@ details.suy-nghi .chu-nghi { white-space: pre-wrap; margin-top: 6px; max-height:
 footer { padding: 6px 16px 12px; }
 #dsFile { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 #dsFile .chip-file { margin: 0; }
+footer .cot { position: relative; }
+#btnSkill { border: 0; background: none; font-size: 18px; padding: 4px 6px; border-radius: 10px; color: var(--chu-phu); }
+#btnSkill:hover { background: var(--nen-3); }
+#skillDangDung { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+#skillDangDung[hidden], #skillGoiY[hidden] { display: none; }
+.chip-skill { font-size: 12.5px; background: var(--chinh-nhat); color: var(--chinh-dam); border-radius: 999px; padding: 2px 4px 2px 10px; }
+.chip-skill button { border: 0; background: none; color: inherit; padding: 0 4px; font-size: 11px; cursor: pointer; }
+#skillGoiY { position: absolute; bottom: 100%; left: 0; right: 0; z-index: 20; max-height: 260px; overflow-y: auto;
+  background: var(--nen-2); border: 1px solid var(--vien); border-radius: 12px; box-shadow: var(--bong); padding: 4px; margin-bottom: 4px; }
+#skillGoiY button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 10px; border-radius: 8px; color: var(--chu); }
+#skillGoiY button:hover { background: var(--chinh-nhat); }
+#skillGoiY button span { display: block; font-size: 12px; color: var(--chu-phu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-mau { background: var(--nen); border: 1px solid var(--vien); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; white-space: pre-wrap; margin: 6px 0; }
 .o-nhap {
   display: flex; align-items: flex-end; gap: 6px; background: var(--nen-2); border: 1px solid var(--vien);
   border-radius: 16px; padding: 7px 7px 7px 6px; box-shadow: var(--bong);
@@ -278,6 +291,16 @@ dialog {
   width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 40px); box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
 }
 dialog::backdrop { background: rgba(10, 8, 20, .45); }
+/* hộp 🌐 Chat online (logic trong chat_online.js) */
+.co-canh-bao { margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--chinh-nhat); font-size: 13.5px; }
+.hop-than label.co-kem { margin: 12px 0; font-size: 14px; }
+.co-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.co-the { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 10px; border: 1px solid var(--vien); border-radius: 12px; background: var(--nen); color: var(--chu); }
+.co-the:hover { border-color: var(--chinh); background: var(--chinh-nhat); }
+.co-logo { flex: none; width: 36px; height: 36px; border-radius: 10px; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.co-chu { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.co-chu small { color: var(--chu-phu); font-size: 12px; }
+.co-chu small.co-ghi { font-size: 11.5px; line-height: 1.35; }
 .hop { display: flex; flex-direction: column; max-height: calc(100vh - 42px); }
 .hop-dau { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--vien); }
 .hop-dau h2 { margin: 0; font-size: 18px; }
@@ -308,6 +331,11 @@ dialog::backdrop { background: rgba(10, 8, 20, .45); }
 .bang-model tr:last-child td { border-bottom: 0; }
 .bang-model .phai { text-align: right; white-space: nowrap; }
 .bang-model .mo { color: var(--chu-phu); font-size: 13px; }
+.bang-online th { text-align: left; font-size: 12.5px; color: var(--chu-phu); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--vien); }
+.bang-online td { vertical-align: top; font-size: 13.5px; }
+.bang-online td.mo { font-size: 12.5px; line-height: 1.4; min-width: 200px; }
+.bang-online tr.mo-di td { opacity: .6; }
+footer .ghi-chu.online { color: var(--canh-bao); }
 .the-dang-dung { font-size: 11.5px; background: var(--chinh-nhat); color: var(--chinh-dam); padding: 1px 8px; border-radius: 999px; margin-left: 6px; }
 .goi-y { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .goi-y button { border: 1px solid var(--vien); background: var(--nen); border-radius: 10px; padding: 8px 10px; text-align: left; font-size: 13px; }
@@ -521,6 +549,7 @@ a.nut { text-decoration: none; color: inherit; display: inline-flex; align-items
         <input type="checkbox" id="suyNghi"> 🧠 Suy nghĩ sâu
       </label>
       <span class="khoang"></span>
+      <button class="nut-icon" id="btnChatOnline" title="Mở trang chat AI online miễn phí (ChatGPT, Gemini, Claude...) trong trình duyệt">🌐 <span>Chat online</span></button>
       <button class="nut-icon" id="btnAgent" title="Agent: giao việc nhiều bước cho Qwen (tạo file Word/Excel/PDF, chạy lệnh, điều khiển phần mềm khác)">🤖 <span>Agent</span></button>
       <button class="nut-icon" id="btnDuAn" title="Chọn thư mục source code để AI đọc và sửa">📁 <span id="nhanDuAn">Dự án</span></button>
       <button class="nut-icon" id="btnGiaoDien" title="Đổi giao diện sáng / tối">🌓</button>
@@ -535,9 +564,12 @@ a.nut { text-decoration: none; color: inherit; display: inline-flex; align-items
 
     <footer>
       <div class="cot">
+        <div id="skillDangDung" hidden></div>
         <div id="dsFile"></div>
+        <div id="skillGoiY" hidden></div>
         <div class="o-nhap">
           <button id="btnDinhKem" title="Đính kèm file chữ / code (.txt, .py, .c, .json, .csv...) — hoặc kéo thả file vào cửa sổ">📎</button>
+          <button id="btnSkill" title="Skill (SKILL.md): bộ hướng dẫn chuyên cho từng loại việc. Gõ / ở đầu câu hỏi để chọn nhanh">🧩</button>
           <textarea id="nhap" rows="1" placeholder="Nhập câu hỏi...  (Enter để gửi, Shift+Enter để xuống dòng)"></textarea>
           <button id="btnGui">Gửi</button>
         </div>
@@ -595,6 +627,20 @@ a.nut { text-decoration: none; color: inherit; display: inline-flex; align-items
       <section>
         <h3>Model đã có trên máy</h3>
         <div id="bangModel"></div>
+      </section>
+      <section>
+        <h3>☁ Model online miễn phí (OpenRouter) <small>— cần Internet, câu hỏi được gửi lên máy chủ OpenRouter</small></h3>
+        <div class="hang">
+          <input type="password" id="orKey" placeholder="Dán OpenRouter API key (sk-or-...)" spellcheck="false" autocomplete="off">
+          <button type="button" class="nut chinh" id="orLuuKey">Lưu key</button>
+          <button type="button" class="nut nguy" id="orXoaKey" hidden>Xóa key</button>
+        </div>
+        <small class="giai-thich" id="orTrangThai"></small>
+        <small class="giai-thich">Lấy key miễn phí: <button type="button" class="nut nho" id="orLayKey">↗ openrouter.ai/keys</button>
+          Key lưu trong <code>data/openrouter_key.txt</code> (đã loại khỏi git). Model miễn phí giới hạn số lượt mỗi phút và mỗi ngày;
+          danh sách thay đổi thường xuyên. Một số hãng có thể lưu câu hỏi: không gửi tài liệu nội bộ.</small>
+        <div class="hang"><button type="button" class="nut nho" id="orTaiLai">🔄 Tải lại danh sách model miễn phí</button></div>
+        <div id="bangModelOnline"></div>
       </section>
       <section>
         <h3>Tải thêm model <small>— chỉ cần Internet lúc tải, sau đó dùng offline hoàn toàn</small></h3>
@@ -665,6 +711,33 @@ a.nut { text-decoration: none; color: inherit; display: inline-flex; align-items
         <h3>Dữ liệu</h3>
         <p style="margin:0 0 10px">Lịch sử trò chuyện và cài đặt được lưu trong thư mục <code>data</code> của app, không gửi đi đâu cả.</p>
         <button type="button" id="btnMoData" class="nut">📂 Mở thư mục dữ liệu</button>
+      </section>
+      <section>
+        <h3>🧹 Dọn dung lượng <small id="ddODia"></small></h3>
+        <div id="ddBang"></div>
+        <div class="hang">
+          <button type="button" class="nut chinh" id="ddDon">🧹 Dọn các mục đã chọn</button>
+          <button type="button" class="nut nho" id="ddTaiLai">🔄 Đo lại</button>
+        </div>
+        <h3 style="margin-top:16px">🗑 Xóa bớt cuộc trò chuyện <small id="ddHtTong"></small></h3>
+        <div class="hang" style="align-items:center;flex-wrap:wrap">
+          <span>Xóa các cuộc trò chuyện không mở lại trong</span>
+          <select id="ddHtNgay">
+            <option value="7">7 ngày</option>
+            <option value="30" selected>30 ngày</option>
+            <option value="90">90 ngày</option>
+            <option value="180">180 ngày</option>
+            <option value="0">Xóa tất cả</option>
+          </select>
+          <button type="button" class="nut nguy" id="ddHtXoa">🗑 Xóa</button>
+        </div>
+        <small class="giai-thich" id="ddHtXem"></small>
+        <small class="giai-thich" id="ddModel"></small>
+      </section>
+      <section>
+        <h3>Thông tin</h3>
+        <p style="margin:0">Người lập trình: <b>Hoang Nguyen</b><br>
+          Email: <a href="mailto:hoangmechatronics@gmail.com">hoangmechatronics@gmail.com</a></p>
       </section>
     </div>
   </form>
@@ -756,6 +829,9 @@ const DUOI_FILE = {
 // ------------------------------------------------------------------ trạng thái
 let caiDat = {};
 let dsModel = [];
+let dsModelOnline = [];                       // model miễn phí trên OpenRouter (GET /api/openrouter/models)
+let dsModelOnlineKhac = [];                   // model miễn phí loại khác (giọng nói, embedding...), không chat được
+let orTrangThai = { co_key: false, cuoi: '', nguon: '', loi: '' };
 const thongTinModel = {};
 let hoiThoai = null;      // cuộc trò chuyện đang mở
 let dsHT = [];            // danh sách cuộc trò chuyện (tóm tắt)
@@ -897,32 +973,146 @@ async function ping() {
 window.addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/bye'); } catch (e) { /* bỏ qua */ } });
 
 // ------------------------------------------------------------------ model
-async function taiDsModel() {
-  try {
-    const d = await api('models');
-    dsModel = (d.models || []).sort((a, b) => a.name.localeCompare(b.name));
-  } catch (e) {
-    dsModel = [];
-  }
+async function taiDsModel(lamMoiOnline = false) {
+  const [dTrenMay, dOnline] = await Promise.all([
+    api('models').catch(() => ({ models: [] })),
+    api('openrouter/models' + (lamMoiOnline ? '?moi=1' : '')).catch((e) => ({ models: [], loi: e.message })),
+  ]);
+  dsModel = (dTrenMay.models || []).sort((a, b) => a.name.localeCompare(b.name));
+  dsModelOnline = dOnline.models || [];
+  dsModelOnlineKhac = dOnline.khac || [];
+  orTrangThai = { co_key: !!dOnline.co_key, cuoi: dOnline.cuoi || '', nguon: dOnline.nguon || '', loi: dOnline.loi || '' };
   const sel = $('#chonModel');
   sel.innerHTML = '';
-  if (!dsModel.length) {
+  const dsChat = dsModelOnline.filter((m) => m.chat !== false);
+  if (!dsModel.length && !dsChat.length) {
     sel.innerHTML = '<option value="">(chưa có model)</option>';
   }
+  const nhomMay = dsChat.length ? document.createElement('optgroup') : sel;
+  if (dsChat.length) { nhomMay.label = '💻 Trên máy (offline)'; sel.appendChild(nhomMay); }
   for (const m of dsModel) {
     const o = document.createElement('option');
     o.value = m.name;
     o.textContent = `${m.name}  ·  ${dungLuong(m.size)}`;
-    sel.appendChild(o);
+    nhomMay.appendChild(o);
   }
-  const ten = dsModel.map((m) => m.name);
+  if (dsChat.length) {
+    const nhom = document.createElement('optgroup');
+    nhom.label = '☁ Online miễn phí · OpenRouter' + (orTrangThai.co_key ? '' : ' (chưa nhập key)');
+    for (const m of dsChat) {
+      const o = document.createElement('option');
+      o.value = m.name;
+      const vao = chuDauVao(m.dau_vao).replace(/, /g, ',');
+      o.textContent = `☁ ${m.ten_hien} - ${vao.charAt(0).toUpperCase() + vao.slice(1)}  ·  ${soNguCanh(m.context_length)}`;
+      o.title = m.ghi_chu || '';
+      nhom.appendChild(o);
+    }
+    sel.appendChild(nhom);
+  }
+  const ten = [...dsModel.map((m) => m.name), ...dsChat.map((m) => m.name)];
   const muon = (hoiThoai && hoiThoai.model) || caiDat.model;
   sel.value = ten.includes(muon) ? muon : ten.includes('qwen3:4b') ? 'qwen3:4b' : (ten[0] || '');
   modelTruoc = sel.value;
   await capNhatNutSuyNghi();
-  if ($('#hopCaiDat').open) veBangModel();
+  if ($('#hopCaiDat').open) { veBangModel(); veModelOnline(); }
   if (!hoiThoai || !hoiThoai.messages.length) veManHinhChao();
 }
+
+// ---- model online (OpenRouter, tên "or:<id>", phần nền chuyển tiếp qua openrouter.py)
+function laModelOnline(ten) { return String(ten || '').startsWith('or:'); }
+function coModelTen(ten) { return dsModel.some((m) => m.name === ten) || dsModelOnline.some((m) => m.name === ten && m.chat !== false); }
+function soNguCanh(n) {
+  n = Number(n) || 0;
+  if (!n) return '?';
+  if (n >= 1e6) return (Math.round(n / 1e5) / 10) + 'M';
+  return Math.round(n / 1000) + 'K';
+}
+const TEN_DAU_VAO = { text: 'chữ', image: 'ảnh', video: 'video', audio: 'âm thanh', file: 'file' };
+const TEN_DAU_RA = { decisions: 'quyết định', speech: 'giọng nói', transcription: 'chữ (từ ghi âm)',
+  embeddings: 'embedding', rerank: 'xếp hạng', image: 'ảnh', video: 'video', audio: 'âm thanh', text: 'chữ' };
+function chuDauVao(ds) { return (ds || ['text']).map((x) => TEN_DAU_VAO[x] || x).join(', '); }
+
+/** Dòng ghi chú dưới ô nhập: model online thì cảnh báo dữ liệu rời khỏi máy. */
+function capNhatGhiChuMay() {
+  const el = $('footer .ghi-chu');
+  if (!el) return;
+  const ten = $('#chonModel').value;
+  const m = laModelOnline(ten) ? dsModelOnline.find((x) => x.name === ten) : null;
+  if (laModelOnline(ten)) {
+    el.classList.add('online');
+    el.textContent = `☁ ${m ? m.ten_hien + ' — ' + m.ghi_chu + ' ' : ''}Câu hỏi được gửi lên OpenRouter qua Internet, ` +
+      'không dán tài liệu nội bộ. Bản miễn phí giới hạn số lượt mỗi ngày.';
+  } else {
+    el.classList.remove('online');
+    el.textContent = '🔒 Chạy offline — dữ liệu không rời khỏi máy. AI có thể trả lời sai, hãy kiểm tra lại thông tin quan trọng.';
+  }
+}
+
+function veModelOnline() {
+  const tt = orTrangThai;
+  $('#orTrangThai').textContent = tt.co_key
+    ? `✅ Đã có key (…${tt.cuoi})` + (tt.nguon === 'env' ? ' — lấy từ biến môi trường OPENROUTER_API_KEY' : '')
+    : '⚠️ Chưa có key: chọn model online sẽ báo lỗi cho tới khi nhập key.';
+  $('#orXoaKey').hidden = tt.nguon !== 'file';
+  const hop = $('#bangModelOnline');
+  if (tt.loi && !dsModelOnline.length) { hop.innerHTML = `<p class="thong-bao-loi">${esc(tt.loi)}</p>`; return; }
+  if (!dsModelOnline.length) { hop.innerHTML = '<p class="ghi-chu-nho">Chưa lấy được danh sách. Bấm 🔄 để thử lại.</p>'; return; }
+  const dangDung = $('#chonModel').value;
+  hop.innerHTML = `<p class="ghi-chu-nho">${dsModelOnline.length} model chat miễn phí · rê chuột lên tên để xem mô tả gốc (tiếng Anh).<br>
+    <b>Ngữ cảnh</b> = lượng chữ model đọc được trong một lần hỏi (câu hỏi + lịch sử trò chuyện + file đính kèm), tính bằng token.
+    1 token ≈ 3–4 ký tự tiếng Anh; tiếng Việt tốn token hơn. <b>1M</b> = 1 triệu token, khoảng vài nghìn trang văn bản;
+    <b>256K</b> = 256 nghìn token. Model trên máy thường chỉ đặt 8K–32K.</p>` +
+    '<table class="bang-model bang-online"><tr><th>Model</th><th>Ngữ cảnh</th><th>Đầu vào</th><th>Mạnh về</th><th></th></tr>' +
+    dsModelOnline.map((m) => {
+      const the = [m.tools ? '🔧 công cụ' : '', m.thinking ? '🧠 suy nghĩ' : ''].filter(Boolean).join(' · ');
+      return `<tr class="${m.chat === false ? 'mo-di' : ''}">
+        <td title="${esc(m.mo_ta || '')}"><b>${esc(m.ten_hien)}</b>${m.name === dangDung ? '<span class="the-dang-dung">đang dùng</span>' : ''}
+          <div class="mo">${esc(m.id)}${the ? ' · ' + the : ''}</div></td>
+        <td class="phai">${soNguCanh(m.context_length)}</td>
+        <td>${esc(chuDauVao(m.dau_vao))}</td>
+        <td class="mo">${esc(m.ghi_chu || '')}</td>
+        <td class="phai">${m.chat === false ? '' : `<button type="button" class="nut nho" data-dung="${esc(m.name)}">Dùng</button>`}</td></tr>`;
+    }).join('') + '</table>' + veModelOnlineKhac();
+}
+
+/** Bảng model miễn phí loại khác: chỉ để biết, chưa có tính năng nào trong app dùng tới. */
+function veModelOnlineKhac() {
+  if (!dsModelOnlineKhac.length) return '';
+  const ra = (ds) => (ds || []).map((x) => TEN_DAU_RA[x] || x).join(', ');
+  return `<h3 style="margin-top:16px">Model miễn phí loại khác <small>— ${dsModelOnlineKhac.length} model, không dùng để chat
+    (cần tính năng riêng: đọc to câu trả lời, nhập bằng giọng nói, tìm kiếm tài liệu...)</small></h3>
+    <table class="bang-model bang-online"><tr><th>Model</th><th>Đầu vào → Đầu ra</th><th>Mạnh về</th></tr>` +
+    dsModelOnlineKhac.map((m) => `<tr>
+      <td title="${esc(m.mo_ta || '')}"><b>${esc(m.ten_hien)}</b><div class="mo">${esc(m.id)}</div></td>
+      <td>${esc(chuDauVao(m.dau_vao))} → <b>${esc(ra(m.dau_ra))}</b></td>
+      <td class="mo">${esc(m.ghi_chu || '')}</td></tr>`).join('') + '</table>';
+}
+
+$('#bangModelOnline').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-dung]');
+  if (!b) return;
+  $('#chonModel').value = b.dataset.dung;
+  $('#chonModel').dispatchEvent(new Event('change'));
+  veModelOnline();
+});
+async function luuKeyOpenRouter(key) {
+  try {
+    await api('openrouter/key', { method: 'PUT', body: { key } });
+    $('#orKey').value = '';
+    toast(key ? '✅ Đã lưu OpenRouter key' : 'Đã xóa key');
+    await taiDsModel();
+    veModelOnline();
+  } catch (e) { toast(e.message, 'loi'); }
+}
+$('#orLuuKey').onclick = () => {
+  const k = $('#orKey').value.trim();
+  if (!k) { toast('Hãy dán key vào ô trước (dạng sk-or-...)'); return; }
+  luuKeyOpenRouter(k);
+};
+$('#orKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#orLuuKey').click(); } });
+$('#orXoaKey').onclick = () => { if (confirm('Xóa OpenRouter key đã lưu trên máy này?')) luuKeyOpenRouter(''); };
+$('#orTaiLai').onclick = async () => { toast('🔄 Đang lấy danh sách model miễn phí...'); await taiDsModel(true); veModelOnline(); };
+$('#orLayKey').onclick = () => window.open('https://openrouter.ai/keys', '_blank', 'noopener');
 
 async function layThongTinModel(ten) {
   if (!ten) return { thinking: false };
@@ -947,6 +1137,7 @@ async function capNhatNutSuyNghi() {
     ? 'Cho model suy nghĩ kỹ trước khi trả lời (chậm hơn nhưng chính xác hơn với câu hỏi khó)'
     : 'Model này không có chế độ suy nghĩ. Dùng dòng qwen3 để bật được.';
   o.checked = info.thinking && !!caiDat.suy_nghi;
+  capNhatGhiChuMay();
 }
 
 // ------------------------------------------------------------------ danh sách cuộc trò chuyện
@@ -996,7 +1187,7 @@ async function moHoiThoai(ma) {
   } catch (e) { toast(e.message, 'loi'); return; }
   hoiThoai.messages = hoiThoai.messages || [];
   if (hoiThoai.preset && CHE_DO[hoiThoai.preset]) $('#chonCheDo').value = hoiThoai.preset;
-  if (hoiThoai.model && dsModel.some((m) => m.name === hoiThoai.model)) {
+  if (hoiThoai.model && coModelTen(hoiThoai.model)) {
     $('#chonModel').value = hoiThoai.model;
     capNhatNutSuyNghi();
   }
@@ -1060,7 +1251,7 @@ function capNhatTieuDe() {
 // ------------------------------------------------------------------ vẽ tin nhắn
 function veManHinhChao() {
   const chao = $('#chao');
-  const coModel = dsModel.length > 0;
+  const coModel = dsModel.length > 0 || (orTrangThai.co_key && dsModelOnline.some((m) => m.chat !== false));
   chao.innerHTML = `
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="14" fill="url(#lg)"/><path d="M20 14h24a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8H30l-12 9 1.5-9.3A8 8 0 0 1 12 35V22a8 8 0 0 1 8-8z" fill="#fff"/><circle cx="22" cy="28.5" r="3.2" fill="#6d40e9"/><circle cx="32" cy="28.5" r="3.2" fill="#6d40e9"/><circle cx="42" cy="28.5" r="3.2" fill="#6d40e9"/></svg>
     <h1>Xin chào! Tôi có thể giúp gì?</h1>
@@ -1090,6 +1281,7 @@ function veTatCa() {
   $('#chao').hidden = !!coTin;
   if (!coTin) veManHinhChao();
   else hoiThoai.messages.forEach((m, i) => ds.appendChild(taoTinNhan(m, i)));
+  if (window.Skill) Skill.veChip();
   capNhatTieuDe();
   cuonXuong(true);
 }
@@ -1216,8 +1408,8 @@ function noiDungGui(m) {
   return s.trim();
 }
 
-function taoTinNhanAPI(dungCongCu, congCuFile) {
-  const ds = [{ role: 'system', content: promptCheDo(hoiThoai.preset) + promptDuAn(dungCongCu) + promptCongCuFile(congCuFile) }];
+function taoTinNhanAPI(dungCongCu, congCuFile, promptSkill = '') {
+  const ds = [{ role: 'system', content: promptCheDo(hoiThoai.preset) + promptDuAn(dungCongCu) + promptCongCuFile(congCuFile) + promptSkill }];
   for (const m of hoiThoai.messages) {
     if (m.role === 'user') ds.push({ role: 'user', content: noiDungGui(m) });
     else if (m.role === 'assistant' && !m.loi) {
@@ -1242,6 +1434,7 @@ async function gui() {
   }
   hoiThoai.model = model;
   hoiThoai.preset = $('#chonCheDo').value;
+  if (window.Skill) await Skill.xuLyLenh(chu);   // "/tên-skill ..." -> nhớ skill cho cuộc trò chuyện
   hoiThoai.messages.push({ role: 'user', content: chu, files: fileDinhKem.length ? fileDinhKem : undefined, time: Date.now() });
   nhap.value = ''; tuDanCao();
   fileDinhKem = []; veFileDinhKem();
@@ -1257,7 +1450,9 @@ async function chayAI() {
   const batCongCuFile = caiDat.chat_dung_agent !== false;
   // Model nhỏ (< 6B) dùng bộ tool gọn: chỉ cần viết markdown (mục 13.2)
   const congCuFile = info.tools && batCongCuFile ? (await layChatTools(dungToolGon(model, info))).tools : [];
-  const msgsAPI = taoTinNhanAPI(dungCongCu, congCuFile);
+  // Skill (skills.js): skill đang dùng + danh sách tên/mô tả cho AI tự chọn
+  const sk = window.Skill ? await Skill.chuanBi(info).catch(() => ({ prompt: '', tools: [] })) : { prompt: '', tools: [] };
+  const msgsAPI = taoTinNhanAPI(dungCongCu, congCuFile, sk.prompt);
   const m = { role: 'assistant', content: '', thinking: '', model, time: Date.now() };
   const cauHoiCuoi = [...hoiThoai.messages].reverse().find((x) => x.role === 'user');
   if (batCongCuFile && cauHoiCuoi && laYeuCauTaoFile(cauHoiCuoi.content)) {
@@ -1282,7 +1477,9 @@ async function chayAI() {
     if (coToken) return;
     const giay = Math.round((Date.now() - batDau) / 1000);
     choChu.textContent = nhanCho ? `${nhanCho} ${giay}s`
-      : giay < 3 ? 'Đang xử lý...' : `Đang nạp model vào RAM và đọc câu hỏi... ${giay}s (lần đầu có thể mất 10–40 giây)`;
+      : giay < 3 ? 'Đang xử lý...'
+      : laModelOnline(model) ? `Đang chờ OpenRouter trả lời... ${giay}s (model miễn phí có lúc phải xếp hàng)`
+      : `Đang nạp model vào RAM và đọc câu hỏi... ${giay}s (lần đầu có thể mất 10–40 giây)`;
   }, 500);
   choChu.textContent = 'Đang xử lý...';
 
@@ -1314,7 +1511,7 @@ async function chayAI() {
   if (info.thinking) body.think = luonNghi || $('#suyNghi').checked;
   if (LC && LC.canThemNoThink(model, info, body.think, luonNghi)) LC.themNoThink(msgsAPI); // chỉ bản gửi API
   const tuyChonTach = { doanMau: !!info.thinking && body.think === false, cauHoi: cauHoiCuoi ? cauHoiCuoi.content : '' };
-  const dsCongCu = [...(dungCongCu ? CONG_CU : []), ...congCuFile];
+  const dsCongCu = [...(dungCongCu ? CONG_CU : []), ...congCuFile, ...sk.tools];
   if (dsCongCu.length) body.tools = dsCongCu;
   const tenCongCu = new Set(dsCongCu.map((t) => t.function && t.function.name));
 
@@ -1392,6 +1589,7 @@ async function chayAI() {
         veLai();
         let kq;
         if (CONG_CU.some((c) => c.function.name === f.name) && dungCongCu) kq = await chayCongCu(f.name, f.arguments);
+        else if (window.Skill && Skill.laCongCu(f.name) && tenCongCu.has(f.name)) kq = await Skill.chay(f.name, f.arguments);
         else if (tenCongCu.has(f.name)) kq = await chayCongCuAgent(f.name, f.arguments, m, dieuKhien.signal);
         else {
           kq = { moTa: `Công cụ không tồn tại: ${f.name}`, loi: true,
@@ -1537,6 +1735,8 @@ function moCaiDat() {
   $('#promptTuyChinh').value = caiDat.prompt_tuy_chinh || '';
   veCaiDatAgent();
   veBangModel();
+  veModelOnline();
+  veDonDep();
   if (!h.open) h.showModal();
 }
 
@@ -1691,6 +1891,74 @@ $('#keepAlive').onchange = (e) => luuCaiDat({ keep_alive: e.target.value });
 $('#giaiPhongRam').onchange = (e) => luuCaiDat({ giai_phong_ram: e.target.checked });
 $('#promptTuyChinh').oninput = (e) => luuCaiDat({ prompt_tuy_chinh: e.target.value });
 $('#btnMoData').onclick = () => api('open-data', { body: {} }).catch((e) => toast(e.message, 'loi'));
+
+// ------------------------------------------------------------------ dọn dung lượng (don_dep.py)
+let ddMuc = [];
+function docByte(b) { b = Number(b) || 0; return b ? dungLuong(b) : '0 KB'; }
+function maHoiThoaiDangMo() { return hoiThoai && hoiThoai.id ? [hoiThoai.id] : []; }
+
+async function veDonDep() {
+  const bang = $('#ddBang');
+  bang.innerHTML = '<p class="ghi-chu-nho">Đang đo dung lượng...</p>';
+  let d;
+  try { d = await api('don-dep'); } catch (e) { bang.innerHTML = `<p class="thong-bao-loi">${esc(e.message)}</p>`; return; }
+  ddMuc = d.muc || [];
+  const od = d.o_dia;
+  $('#ddODia').textContent = od ? `— ổ ${od.ten} còn trống ${docByte(od.trong)} / ${docByte(od.tong)}` : '';
+  bang.innerHTML = '<table class="bang-model bang-online">' + ddMuc.map((m) => `<tr>
+    <td style="width:28px"><input type="checkbox" data-dd="${esc(m.ma)}" ${m.chon_san && m.byte ? 'checked' : ''} ${m.byte ? '' : 'disabled'}></td>
+    <td><b>${esc(m.ten)}</b><div class="mo">${esc((m.duong_dan || []).join(', '))}</div></td>
+    <td class="mo">${esc(m.mo_ta)}</td>
+    <td class="phai">${docByte(m.byte)}<div class="mo">${m.so_file} file</div></td></tr>`).join('') + '</table>';
+  const tongModel = dsModel.reduce((s, m) => s + (m.size || 0), 0);
+  $('#ddModel').textContent = dsModel.length
+    ? `💡 ${dsModel.length} model Ollama đang chiếm ${docByte(tongModel)}, thường là phần lớn nhất. Xóa model không dùng ở mục "Model đã có trên máy" phía trên.`
+    : '';
+  xemTruocXoaHoiThoai();
+}
+
+async function xemTruocXoaHoiThoai() {
+  const ngay = $('#ddHtNgay').value;
+  try {
+    const d = await api(`don-dep/hoi-thoai?ngay=${ngay}&tru=${encodeURIComponent(maHoiThoaiDangMo().join(','))}`);
+    $('#ddHtTong').textContent = `— đang có ${d.tong} cuộc, ${docByte(d.tong_byte)}`;
+    $('#ddHtXem').textContent = d.so ? `Sẽ xóa ${d.so} cuộc trò chuyện (${docByte(d.byte)}). Cuộc đang mở được giữ lại.`
+      : 'Không có cuộc trò chuyện nào khớp điều kiện.';
+    $('#ddHtXoa').disabled = !d.so;
+    return d;
+  } catch (e) { $('#ddHtXem').textContent = e.message; return null; }
+}
+
+$('#ddHtNgay').onchange = xemTruocXoaHoiThoai;
+$('#ddTaiLai').onclick = veDonDep;
+$('#ddHtXoa').onclick = async () => {
+  const d = await xemTruocXoaHoiThoai();
+  if (!d || !d.so) return;
+  const ngay = Number($('#ddHtNgay').value);
+  const dk = ngay ? `không mở lại trong ${ngay} ngày` : '(tất cả, trừ cuộc đang mở)';
+  if (!confirm(`Xóa vĩnh viễn ${d.so} cuộc trò chuyện ${dk}?\nKhông hoàn tác được.`)) return;
+  try {
+    const kq = await api('don-dep/hoi-thoai', { body: { ngay, tru: maHoiThoaiDangMo() } });
+    toast(`🗑 Đã xóa ${kq.so} cuộc trò chuyện, giải phóng ${docByte(kq.byte)}`, kq.loi.length ? 'loi' : '');
+    await taiDsHoiThoai();
+    xemTruocXoaHoiThoai();
+  } catch (e) { toast(e.message, 'loi'); }
+};
+$('#ddDon').onclick = async () => {
+  const chon = [...document.querySelectorAll('#ddBang input[data-dd]:checked')].map((o) => o.dataset.dd);
+  if (!chon.length) { toast('Hãy đánh dấu ít nhất một mục cần dọn'); return; }
+  const ds = ddMuc.filter((m) => chon.includes(m.ma));
+  const tong = ds.reduce((s, m) => s + m.byte, 0);
+  if (!confirm(`Xóa vĩnh viễn (không hoàn tác được):\n${ds.map((m) => `• ${m.ten} — ${docByte(m.byte)}`).join('\n')}\n\nTổng: ${docByte(tong)}`)) return;
+  try {
+    const kq = await api('don-dep', { body: { muc: chon } });
+    let chu = `🧹 Đã dọn ${kq.so_file} file, giải phóng ${docByte(kq.byte)}`;
+    if (kq.bo_qua) chu += ` (giữ lại ${kq.bo_qua} file vừa dùng trong 2 phút)`;
+    toast(chu);
+    if (kq.loi.length) toast('Không xóa được: ' + kq.loi.slice(0, 3).join('; '), 'loi');
+    veDonDep();
+  } catch (e) { toast(e.message, 'loi'); }
+};
 $('#btnCaiDat').onclick = moCaiDat;
 
 // ------------------------------------------------------------------ thanh trên & ô nhập
@@ -2365,5 +2633,7 @@ async function hoanTacApDung(iTin, iCode) {
 })();
 </script>
 <script src="/agent.js"></script>
+<script src="/chat_online.js"></script>
+<script src="/skills.js"></script>
 </body>
 </html>
